@@ -109,6 +109,18 @@ router.use(requireApiKey);
 // This allows each organization 5000 requests per 15 minutes
 router.use(publicApiLimiter);
 
+// A body that is not sent as JSON (curl -d without Content-Type sends a form)
+// would otherwise look like a request without fields
+router.use((req, res, next) => {
+  const hasBody = Number(req.headers['content-length']) > 0 || req.headers['transfer-encoding'] !== undefined;
+  if (!hasBody || req.is('application/json')) return next();
+  res.status(415).json({
+    success: false,
+    error: 'Body is not JSON',
+    message: 'Send the request body as JSON, with the header Content-Type: application/json'
+  });
+});
+
 // Ids in the path are UUIDs; anything else cannot exist (and would make the
 // database query fail with a server error)
 router.param('id', (req, res, next, id) => {
@@ -148,6 +160,19 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  */
 function isUuid(value) {
   return typeof value === 'string' && UUID_PATTERN.test(value);
+}
+
+/**
+ * 409 answer for a participant that is deactivated, for example because the
+ * account is disabled in Microsoft 365. The app does not invite them either.
+ * @param {import('express').Response} res
+ */
+function sendInactiveParticipant(res) {
+  return res.status(409).json({
+    success: false,
+    error: 'Participant inactive',
+    message: 'This participant is deactivated, for example because the account is disabled in Microsoft 365. Gryffi does not invite deactivated participants.'
+  });
 }
 
 /** Most email addresses one request may add to or remove from a group */
@@ -242,6 +267,29 @@ router.post('/end-users', async (req, res) => {
       });
     }
     
+    // An existing participant comes back as is, also when the limit is reached
+    const existingResult = await query(
+      `SELECT id, first_name, last_name, email, is_active FROM end_users
+       WHERE organization_id = $1 AND LOWER(email) = $2`,
+      [orgId, cleanEmail]
+    );
+
+    if (existingResult.rows.length > 0) {
+      const existingUser = existingResult.rows[0];
+      return res.status(200).json({
+        success: true,
+        created: false,
+        message: 'End user already exists',
+        end_user: {
+          id: existingUser.id,
+          email: existingUser.email,
+          first_name: existingUser.first_name,
+          last_name: existingUser.last_name,
+          active: existingUser.is_active !== false
+        }
+      });
+    }
+
     // Check end user limit
     const usageData = await getOrganizationUsageWithLimits(orgId);
     if (usageData && usageData.usage.endUsers.isAtLimit) {
@@ -252,30 +300,7 @@ router.post('/end-users', async (req, res) => {
         message: `You have reached your end user limit of ${usageData.usage.endUsers.limit}. Please upgrade your plan.`
       });
     }
-    
-    // Check if user already exists
-    const existingResult = await query(
-      `SELECT id, first_name, last_name, email FROM end_users 
-       WHERE organization_id = $1 AND LOWER(email) = $2`,
-      [orgId, cleanEmail]
-    );
-    
-    if (existingResult.rows.length > 0) {
-      // Return existing user info
-      const existingUser = existingResult.rows[0];
-      return res.status(200).json({
-        success: true,
-        created: false,
-        message: 'End user already exists',
-        end_user: {
-          id: existingUser.id,
-          email: existingUser.email,
-          first_name: existingUser.first_name,
-          last_name: existingUser.last_name
-        }
-      });
-    }
-    
+
     // Create new end user
     const result = await query(
       `INSERT INTO end_users (organization_id, email, first_name, last_name, source)
@@ -295,6 +320,7 @@ router.post('/end-users', async (req, res) => {
         email: newUser.email,
         first_name: newUser.first_name,
         last_name: newUser.last_name,
+        active: true,
         created_at: newUser.created_at
       }
     });
@@ -397,8 +423,8 @@ router.delete('/end-users', async (req, res) => {
  * Request body:
  * {
  *   "email": "user@example.com",       // Required
- *   "first_name": "John",              // Required
- *   "last_name": "Doe",                // Required
+ *   "first_name": "John",              // Required for a new participant
+ *   "last_name": "Doe",                // Required for a new participant
  *   "journey_id": "uuid",              // Required - the journey to invite to
  *   "validity_days": 14,               // Optional, default: 14 (options: 7, 14, 30, 90)
  *   "max_completions": 1,              // Optional, default: 1 (options: 1, 2, -1 for unlimited)
@@ -419,9 +445,18 @@ router.post('/invitations', async (req, res) => {
       send_reminder = false
     } = req.body || {};
     
-    // Validate required fields
-    const invalid = invalidTextFields(req.body, ['email', 'first_name', 'last_name', 'journey_id']);
+    // Validate required fields. The names are only needed for a participant
+    // Gryffi does not know yet (checked below), but must be text when sent.
+    const invalid = invalidTextFields(req.body, ['email', 'journey_id']);
     if (invalid.length > 0) return sendInvalidFields(res, invalid);
+    const notText = ['first_name', 'last_name'].filter(f => req.body[f] !== undefined && req.body[f] !== null && typeof req.body[f] !== 'string');
+    if (notText.length > 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid fields',
+        message: `These fields must be text: ${notText.join(', ')}`
+      });
+    }
     
     // Validate email
     const cleanEmail = sanitizeString(email.toLowerCase(), 255);
@@ -435,14 +470,6 @@ router.post('/invitations', async (req, res) => {
     
     const cleanFirstName = sanitizeString(first_name, 100);
     const cleanLastName = sanitizeString(last_name, 100);
-    
-    if (!cleanFirstName || !cleanLastName) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid name',
-        message: 'First name and last name cannot be empty'
-      });
-    }
     
     // Validate the options: a value we do not know is an error, not a silent default
     const validDays = [7, 14, 30, 90];
@@ -500,9 +527,9 @@ router.post('/invitations', async (req, res) => {
       });
     }
     
-    // Check end user limit before creating (if user doesn't exist)
+    // A known participant keeps the name Gryffi has; a new one needs a name
     const existingUserResult = await query(
-      `SELECT id, first_name FROM end_users WHERE organization_id = $1 AND LOWER(email) = $2`,
+      `SELECT id, first_name, is_active FROM end_users WHERE organization_id = $1 AND LOWER(email) = $2`,
       [orgId, cleanEmail]
     );
     
@@ -512,9 +539,19 @@ router.post('/invitations', async (req, res) => {
     let greetingName = cleanFirstName;
     
     if (existingUserResult.rows.length > 0) {
-      endUserId = existingUserResult.rows[0].id;
-      greetingName = existingUserResult.rows[0].first_name || cleanFirstName;
+      const existingUser = existingUserResult.rows[0];
+      if (existingUser.is_active === false) return sendInactiveParticipant(res);
+      endUserId = existingUser.id;
+      greetingName = existingUser.first_name || cleanFirstName;
     } else {
+      if (!cleanFirstName || !cleanLastName) {
+        return res.status(400).json({
+          success: false,
+          error: 'Missing name',
+          message: 'This email address is not a participant yet. Send first_name and last_name to create one.'
+        });
+      }
+      
       // Check limit before creating new user
       const usageData = await getOrganizationUsageWithLimits(orgId);
       if (usageData && usageData.usage.endUsers.isAtLimit) {
@@ -760,7 +797,7 @@ router.get('/groups/:id/members', async (req, res) => {
     
     // Get members
     const membersResult = await query(
-      `SELECT eu.id, eu.email, eu.first_name, eu.last_name, gm.added_at
+      `SELECT eu.id, eu.email, eu.first_name, eu.last_name, eu.is_active, gm.added_at
        FROM end_user_group_members gm
        JOIN end_users eu ON gm.end_user_id = eu.id
        WHERE gm.group_id = $1
@@ -779,6 +816,7 @@ router.get('/groups/:id/members', async (req, res) => {
         email: m.email,
         first_name: m.first_name,
         last_name: m.last_name,
+        active: m.is_active !== false,
         added_at: m.added_at
       }))
     });

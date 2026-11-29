@@ -1097,6 +1097,35 @@ class FlowBuilder {
    * @param {string} languageCode - The language code (en, nl, de, fr, es)
    * @param {Object} translations - Optional pre-loaded translations object
    */
+  /**
+   * After the journey language changes in the settings, load the preview and
+   * player texts of the new language, so the preview follows right away
+   * instead of after a page reload.
+   */
+  async refreshPreviewLanguage() {
+    const language = this.journey.language_override && this.journey.language_code
+      ? this.journey.language_code
+      : (window.GRYFFI?.organization?.defaultLanguage || 'en');
+    try {
+      const response = await fetch(`/api/preview-translations/${encodeURIComponent(language)}`);
+      const data = await response.json();
+      if (!data.success) return;
+      window.GRYFFI.journeyLanguage = data.language;
+      window.GRYFFI.previewTranslations = data.previewTranslations;
+      window.GRYFFI.playerTranslations = data.playerTranslations;
+      this.applyGuideLanguage();
+    } catch (err) {
+      console.error('[Language] Could not load the preview texts:', err);
+    }
+  }
+
+  /** The AI guide answers in its own language if set, otherwise in the journey language */
+  applyGuideLanguage() {
+    window.GRYFFI.guideLanguage = this.journey.guide_language_override && this.journey.guide_language_code
+      ? this.journey.guide_language_code
+      : (window.GRYFFI.journeyLanguage || 'en');
+  }
+
   async switchLanguage(languageCode, translations = null) {
     console.log('[Language] Switching to:', languageCode);
     
@@ -1709,6 +1738,22 @@ class FlowBuilder {
   }
   
   /**
+   * Expected length of a Sub-Journey step. The server sends nested_length with
+   * the steps; a step added or changed in the builder since the page loaded
+   * uses the route length from the list of journeys that can be nested.
+   */
+  nestedLengthOf(step) {
+    let props = step.basic_props;
+    if (typeof props === 'string') {
+      try { props = JSON.parse(props); } catch { props = null; }
+    }
+    const nestedId = props?.nested_journey_id;
+    const available = nestedId && this.availableNestedJourneys?.find(j => j.id === nestedId);
+    if (available?.route_length) return available.route_length;
+    return step.nested_length || 0;
+  }
+
+  /**
    * Calculate estimated path length for a specific set of steps/paths
    * Used for parent journey estimation during nested journey navigation
    */
@@ -1725,9 +1770,9 @@ class FlowBuilder {
     const done = this.previewState?.completedNestedProgress || {};
     const activeNestedStepId = this.previewState?.isInNestedJourney ? this.previewState?.nestedContext?.parentStepId : null;
     const weight = (step) => {
-      if (step.type !== 'nested_journey' || !step.nested_length) return 1;
+      if (step.type !== 'nested_journey') return 1;
       if (step.id === activeNestedStepId || done[step.id]) return 1;
-      return Math.max(1, Number(step.nested_length) || 1);
+      return Math.max(1, Number(this.nestedLengthOf(step)) || 1);
     };
     
     // Find the longest path from start to any end step using DFS
@@ -1773,7 +1818,8 @@ class FlowBuilder {
     // finishing a sub-journey changes how its step is counted
     const done = Object.keys(this.previewState?.completedNestedProgress || {}).sort().join(',');
     const active = this.previewState?.isInNestedJourney ? this.previewState?.nestedContext?.parentStepId || '' : '';
-    const cacheKey = `${this.journey?.id || ''}:${this.steps.length}:${done}:${active}`;
+    const nested = this.steps.filter(st => st.type === 'nested_journey').map(st => `${st.id}=${this.nestedLengthOf(st)}`).join(',');
+    const cacheKey = `${this.journey?.id || ''}:${this.steps.length}:${done}:${active}:${nested}`;
     if (this._cachedPathLength && this._cachedStepsHash === cacheKey) {
       return this._cachedPathLength;
     }
@@ -6189,9 +6235,22 @@ class FlowBuilder {
     saveBasicProps();
   }
   
+  /**
+   * Add an event handler once per element and event type. bindFormFieldEvents
+   * runs again after each added field; without this every existing button
+   * got one more handler, so one click on Add Field added several fields.
+   */
+  bindOnce(el, type, handler) {
+    if (!el) return;
+    const key = `bound${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+    if (el.dataset[key]) return;
+    el.dataset[key] = '1';
+    el.addEventListener(type, handler);
+  }
+
   bindFormFieldEvents(step, saveBasicProps) {
     // Add field button
-    document.getElementById('addFormFieldBtn')?.addEventListener('click', () => {
+    this.bindOnce(document.getElementById('addFormFieldBtn'), 'click', () => {
       const container = document.getElementById('formFieldsContainer');
       const currentFields = container?.querySelectorAll('.form-field-item') || [];
       
@@ -6219,14 +6278,14 @@ class FlowBuilder {
         document.getElementById('addFormFieldBtn')?.classList.add('hidden');
       }
       
-      // Re-bind events for new field
+      // Bind the new field; elements that already have their handlers are skipped
       this.bindFormFieldEvents(step, saveBasicProps);
       saveBasicProps();
     });
     
     // Field type change - show/hide options input and file subtype
     document.querySelectorAll('.field-type-select').forEach(select => {
-      select.addEventListener('change', (e) => {
+      this.bindOnce(select, 'change', (e) => {
         const fieldItem = e.target.closest('.form-field-item');
         const optionsWrapper = fieldItem?.querySelector('.field-options-wrapper');
         const fileWrapper = fieldItem?.querySelector('.field-file-wrapper');
@@ -6272,12 +6331,12 @@ class FlowBuilder {
     
     // File subtype change
     document.querySelectorAll('.field-file-subtype').forEach(select => {
-      select.addEventListener('change', saveBasicProps);
+      this.bindOnce(select, 'change', saveBasicProps);
     });
     
     // Remove field buttons
     document.querySelectorAll('.remove-field-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      this.bindOnce(btn, 'click', (e) => {
         const fieldItem = e.target.closest('.form-field-item');
         fieldItem?.remove();
         
@@ -6297,13 +6356,13 @@ class FlowBuilder {
     
     // All field inputs - save on change
     document.querySelectorAll('.field-label-input').forEach(input => {
-      input.addEventListener('change', saveBasicProps);
+      this.bindOnce(input, 'change', saveBasicProps);
     });
     
     // Dropdown option inputs - save on change
     document.querySelectorAll('.field-option-input').forEach(input => {
-      input.addEventListener('change', saveBasicProps);
-      input.addEventListener('input', () => {
+      this.bindOnce(input, 'change', saveBasicProps);
+      this.bindOnce(input, 'input', () => {
         // Debounced save on input for better UX
         clearTimeout(this.optionInputTimer);
         this.optionInputTimer = setTimeout(saveBasicProps, 500);
@@ -6312,7 +6371,7 @@ class FlowBuilder {
     
     // Add option buttons
     document.querySelectorAll('.add-option-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      this.bindOnce(btn, 'click', (e) => {
         const fieldItem = e.target.closest('.form-field-item');
         this.addDropdownOption(fieldItem, '', saveBasicProps);
         saveBasicProps();
@@ -6321,7 +6380,7 @@ class FlowBuilder {
     
     // Remove option buttons
     document.querySelectorAll('.remove-option-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      this.bindOnce(btn, 'click', (e) => {
         const optionRow = e.target.closest('.field-option-row');
         const fieldItem = e.target.closest('.form-field-item');
         const optionsList = fieldItem?.querySelector('.field-options-list');
@@ -6337,12 +6396,12 @@ class FlowBuilder {
     });
     
     document.querySelectorAll('.field-required-checkbox').forEach(checkbox => {
-      checkbox.addEventListener('change', saveBasicProps);
+      this.bindOnce(checkbox, 'change', saveBasicProps);
     });
     
     // Form recipient and subject
     ['propFormDescription', 'propRecipientEmail', 'propEmailSubject'].forEach(id => {
-      document.getElementById(id)?.addEventListener('change', saveBasicProps);
+      this.bindOnce(document.getElementById(id), 'change', saveBasicProps);
     });
     
     // Initial update of file upload counter
@@ -6719,13 +6778,13 @@ class FlowBuilder {
     const newInput = newRow.querySelector('.field-option-input');
     const newRemoveBtn = newRow.querySelector('.remove-option-btn');
     
-    newInput?.addEventListener('change', saveBasicProps);
-    newInput?.addEventListener('input', () => {
+    this.bindOnce(newInput, 'change', saveBasicProps);
+    this.bindOnce(newInput, 'input', () => {
       clearTimeout(this.optionInputTimer);
       this.optionInputTimer = setTimeout(saveBasicProps, 500);
     });
     
-    newRemoveBtn?.addEventListener('click', (e) => {
+    this.bindOnce(newRemoveBtn, 'click', (e) => {
       const optionRow = e.target.closest('.field-option-row');
       if (optionsList.children.length > 1) {
         optionRow?.remove();
@@ -7311,12 +7370,14 @@ class FlowBuilder {
         this.journey.language_code = null;
       }
       await this.saveJourney();
+      await this.refreshPreviewLanguage();
     });
     
     // Language code select
     document.getElementById('journeyLanguageCode')?.addEventListener('change', async (e) => {
       this.journey.language_code = e.target.value;
       await this.saveJourney();
+      await this.refreshPreviewLanguage();
     });
     
     // AI Guide language override toggle
@@ -7338,12 +7399,14 @@ class FlowBuilder {
         if (openingTextarea) openingTextarea.value = '';
       }
       await this.saveJourney();
+      this.applyGuideLanguage();
     });
     
     // AI Guide language code select
     document.getElementById('journeyGuideLanguageCode')?.addEventListener('change', async (e) => {
       this.journey.guide_language_code = e.target.value;
       await this.saveJourney();
+      this.applyGuideLanguage();
     });
     
     // AI Guide opening override textarea
@@ -15978,7 +16041,7 @@ class FlowBuilder {
     } else if (pacing.startsWith('messages_')) {
       const count = parseInt(pacing.split('_')[1]);
       info.messages = count;
-      info.message = window.t('builder.preview.chatWithGuide', { count: 0, total: count });
+      info.message = window.tPlayer('player.pacing.chatWithGuide', { count: 0, total: count });
     }
     
     return info;
@@ -16367,7 +16430,7 @@ class FlowBuilder {
       if (count >= requiredMessages) {
         this.unlockPacing();
       } else {
-        pacingMessage.textContent = window.t('builder.preview.chatWithGuide', { count, total: requiredMessages });
+        pacingMessage.textContent = window.tPlayer('player.pacing.chatWithGuide', { count, total: requiredMessages });
       }
     }
   }

@@ -6770,6 +6770,14 @@
       }
     }
     
+    // Back to "Generate API Key" after a request, also when it worked
+    function resetGenerateApiKeyBtn() {
+      const btn = document.getElementById('generateApiKeyBtn');
+      if (!btn) return;
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> <%= t("api.generateKey") %>';
+    }
+    
     // Generate new API key
     document.getElementById('generateApiKeyBtn')?.addEventListener('click', async () => {
       // Generate is a positive action
@@ -6787,17 +6795,17 @@
           apiNoKey.style.display = 'none';
           apiNewKey.style.display = 'block';
           newApiKeyValue.textContent = data.api_key;
+          // The button is hidden now, but shows again after Revoke
+          resetGenerateApiKeyBtn();
           toastSuccess(<%-safeJson(t("api.keyGenerated"))%>);
         } else {
           toastError(data.error || <%-safeJson(t("api.generateFailed"))%>);
-          btn.disabled = false;
-          btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> <%= t("api.generateKey") %>';
+          resetGenerateApiKeyBtn();
         }
       } catch (err) {
         console.error('Failed to generate API key:', err);
         toastError(<%-safeJson(t("api.generateFailed"))%>);
-        btn.disabled = false;
-        btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> <%= t("api.generateKey") %>';
+        resetGenerateApiKeyBtn();
       }
     });
     

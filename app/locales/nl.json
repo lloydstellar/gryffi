@@ -1503,7 +1503,7 @@
         "redeemAt": "In te wisselen bij",
         "terms": "Voorwaarden",
         "validUntil": "Geldig tot",
-        "downloadCoupon": "Download als pdf",
+        "downloadCoupon": "Als PDF downloaden",
         "emailSent": "Een kopie is naar je e-mail gestuurd",
         "alreadyClaimed": "Je hebt al een beloning geclaimd voor deze expeditie",
         "noMoreRewards": "Sorry, alle beloningen zijn al geclaimd",
@@ -2741,15 +2741,6 @@
       "resendTooSoon": "Deze uitnodiging is minder dan 10 minuten geleden verstuurd. Probeer het later nog eens.",
       "resendFailed": "De uitnodiging kon niet opnieuw worden verstuurd."
     },
-    "email": {
-      "subject": "Je bent uitgenodigd voor {{journeyTitle}}",
-      "greeting": "Hallo {{firstName}},",
-      "intro": "Je bent uitgenodigd om deel te nemen aan \"{{journeyTitle}}\" bij {{companyName}}.",
-      "instructions": "Klik op de knop hieronder om je expeditie te starten. Deze link is persoonlijk en {{validity}} geldig.",
-      "button": "Start expeditie",
-      "footer": "Als je deze uitnodiging niet verwachtte, kun je deze e-mail negeren.",
-      "validUntil": "Deze link is geldig tot {{date}}"
-    },
     "magicLink": {
       "expired": {
         "title": "Link verlopen",
@@ -3015,7 +3006,7 @@
       "engagementMetrics": "Betrokkenheidsstatistieken",
       "selectPeriod": "Selecteer periode",
       "preview": "Voorbeeld",
-      "downloadPdf": "Download PDF",
+      "downloadPdf": "PDF downloaden",
       "exportPdf": "Exporteer PDF",
       "generating": "Rapport wordt gemaakt...",
       "noData": "Geen gegevens beschikbaar",
@@ -3124,7 +3115,7 @@
       "redeemAt": "In te wisselen bij",
       "terms": "Voorwaarden",
       "viewCodes": "Bekijk codes",
-      "downloadPDF": "Download PDF",
+      "downloadPDF": "PDF downloaden",
       "codesTitle": "Beloningscodes",
       "code": "Code",
       "status": "Status",

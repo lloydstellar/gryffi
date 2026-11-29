@@ -136,6 +136,24 @@ dbTest('logs instead of sending to reserved test domains', async () => {
   assert.equal(received.length, before);
 });
 
+dbTest('sends to reserved test domains over SMTP only with EMAIL_SEND_RESERVED_DOMAINS', async () => {
+  process.env.EMAIL_SEND_RESERVED_DOMAINS = 'true';
+  try {
+    await settings.setSettings({ 'email.provider': 'smtp' });
+    const before = received.length;
+    const sent = await email.sendEmail({ to: 'someone@brightwater.example', subject: 'Catcher', customBody: 'x' });
+    assert.equal(sent.skipped, undefined);
+    assert.equal(received.length, before + 1);
+
+    // Nuntly never gets them, even with the setting on
+    await settings.setSettings({ 'email.provider': 'nuntly', 'email.nuntlyApiKey': 'nuntly-test-key' });
+    const skipped = await email.sendEmail({ to: 'someone@brightwater.example', subject: 'Catcher', customBody: 'x' });
+    assert.equal(skipped.skipped, 'reserved_test_domain');
+  } finally {
+    delete process.env.EMAIL_SEND_RESERVED_DOMAINS;
+  }
+});
+
 dbTest('shows "Powered by Gryffi" unless the administrator switches it off', async () => {
   await settings.setSettings({ 'branding.poweredBy': true });
   const render = () => email.renderEmail({ to: 'person@mail-test.nl', subject: 'Hi', customBody: 'Hello', customText: 'Hello\n\nPowered by Gryffi' });

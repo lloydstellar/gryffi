@@ -45,6 +45,24 @@ export function longestRouteLength(steps, paths) {
 }
 
 /**
+ * Longest route length of each journey, by journey id.
+ * @param {Array<string>} journeyIds
+ * @returns {Promise<Map<string, number>>} journey id (string) -> length
+ */
+export async function nestedRouteLengths(journeyIds) {
+  const ids = [...new Set((journeyIds || []).map(String))];
+  if (ids.length === 0) return new Map();
+  const [stepRows, pathRows] = await Promise.all([
+    query('SELECT id, journey_id, is_start, is_end FROM steps WHERE journey_id::text = ANY($1)', [ids]),
+    query('SELECT journey_id, from_step_id, to_step_id FROM paths WHERE journey_id::text = ANY($1)', [ids])
+  ]);
+  return new Map(ids.map(id => [id, longestRouteLength(
+    stepRows.rows.filter(r => String(r.journey_id) === id),
+    pathRows.rows.filter(r => String(r.journey_id) === id)
+  )]));
+}
+
+/**
  * Set step.nested_length on every nested_journey step whose sub-journey
  * exists. Steps are changed in place; errors leave them as they are (the
  * player then simply counts the step as one).
@@ -55,17 +73,7 @@ export async function annotateNestedLengths(steps) {
   try {
     const nested = (steps || []).filter(s => s.type === 'nested_journey' && s.basic_props?.nested_journey_id);
     if (nested.length === 0) return steps;
-    const ids = [...new Set(nested.map(s => String(s.basic_props.nested_journey_id)))];
-
-    const [stepRows, pathRows] = await Promise.all([
-      query('SELECT id, journey_id, is_start, is_end FROM steps WHERE journey_id::text = ANY($1)', [ids]),
-      query('SELECT journey_id, from_step_id, to_step_id FROM paths WHERE journey_id::text = ANY($1)', [ids])
-    ]);
-    const lengths = new Map(ids.map(id => [id, longestRouteLength(
-      stepRows.rows.filter(r => String(r.journey_id) === id),
-      pathRows.rows.filter(r => String(r.journey_id) === id)
-    )]));
-
+    const lengths = await nestedRouteLengths(nested.map(s => s.basic_props.nested_journey_id));
     for (const step of nested) {
       const length = lengths.get(String(step.basic_props.nested_journey_id));
       if (length > 0) step.nested_length = length;

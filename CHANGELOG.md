@@ -3,6 +3,38 @@
 All notable changes to Gryffi Community Edition. Versions follow
 [semantic versioning](https://semver.org).
 
+## [0.13.2] - 2026-11-29
+
+Fixes in the builder, the player and the API. This release does not
+change the database. You do not need to do anything, unless a script of
+yours sends API requests with a body that is not JSON (see API).
+
+Builder:
+
+- Add Field in a form step adds one field per click. Before, every click
+  added one more field than the click before.
+- Lists in a content step show their bullets and numbers again, in the
+  editor and in the player.
+- After you change the language of a journey, the preview uses the new
+  language right away. Before, it kept the old language until you
+  reloaded the page.
+- In the preview, a Sub-Journey step you just added counts with all its
+  steps in "Step X of about Y".
+- The message count of an AI guide step ("Chat with the guide (1/2
+  messages)") is in the language of the journey, not in yours.
+- Generate API Key works normally again after you revoke a key. Before,
+  the button stayed on "Loading...".
+- Dutch: "PDF downloaden" everywhere. German: "KI-Credits" everywhere.
+
+API:
+
+- A request body without the header `Content-Type: application/json`
+  gets the answer 415. Before, such a body was read as empty.
+- Inviting a deactivated participant answers 409, as in the app.
+- `POST /api/v1/end-users` returns a participant who already exists.
+  First and last name are only needed for a new participant.
+- Participants and group members have an `active` field.
+
 ## [0.13.1] - 2026-11-28
 
 Fixes in Analytics and for custom themes. This release does not change

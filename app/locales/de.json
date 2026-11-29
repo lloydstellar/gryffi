@@ -315,7 +315,7 @@
       "endUsers": "Teilnehmer",
       "guides": "KI-Begleiter",
       "makers": "Autoren",
-      "aiCredits": "KI-Guthaben",
+      "aiCredits": "KI-Credits",
       "currentPlan": "Aktueller Plan"
     },
     "guides": {
@@ -2740,15 +2740,6 @@
       "invitationsCount": "Einladungen",
       "resendTooSoon": "Diese Einladung wurde vor weniger als 10 Minuten gesendet. Versuchen Sie es später noch einmal.",
       "resendFailed": "Die Einladung konnte nicht erneut gesendet werden."
-    },
-    "email": {
-      "subject": "Sie sind zu {{journeyTitle}} eingeladen",
-      "greeting": "Hallo {{firstName}},",
-      "intro": "Sie wurden eingeladen, an \"{{journeyTitle}}\" bei {{companyName}} teilzunehmen.",
-      "instructions": "Klicken Sie auf die Schaltfläche unten, um Ihre Expedition zu starten. Dieser Link ist persönlich und {{validity}} gültig.",
-      "button": "Expedition starten",
-      "footer": "Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.",
-      "validUntil": "Dieser Link ist gültig bis {{date}}"
     },
     "magicLink": {
       "expired": {

@@ -2741,15 +2741,6 @@
       "resendTooSoon": "Esta invitación se envió hace menos de 10 minutos. Inténtalo más tarde.",
       "resendFailed": "No se pudo enviar la invitación de nuevo."
     },
-    "email": {
-      "subject": "Estás invitado a {{journeyTitle}}",
-      "greeting": "Hola {{firstName}},",
-      "intro": "Has sido invitado a participar en \"{{journeyTitle}}\" en {{companyName}}.",
-      "instructions": "Haz clic en el botón de abajo para comenzar tu expedición. Este enlace es personal y válido por {{validity}}.",
-      "button": "Comenzar expedición",
-      "footer": "Si no esperabas esta invitación, puedes ignorar este correo.",
-      "validUntil": "Este enlace es válido hasta {{date}}"
-    },
     "magicLink": {
       "expired": {
         "title": "Enlace caducado",

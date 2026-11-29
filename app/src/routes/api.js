@@ -9,7 +9,7 @@ import { isCloud, isCommunity } from '../edition.js';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import i18next from 'i18next';
-import { SUPPORTED_PLAYER_LANGUAGES } from '../services/playerLocales.js';
+import { SUPPORTED_PLAYER_LANGUAGES, getPlayerLocale } from '../services/playerLocales.js';
 import { chatWithGuide, generateGuideOpening } from '../services/mistral.js';
 import { searchPhotos, downloadPhoto, getSuggestedSearchTerms, ensureMediaDirectories } from '../services/pexels.js';
 import { sendJourneyEmail, sendAutomationEmail, sendEmail, sendInvitationEmail } from '../services/email.js';
@@ -29,6 +29,7 @@ import {
   formatKnowledgeError
 } from '../services/knowledge.js';
 import { buildJourneyPlan, computePlanLayout } from '../services/wizardJourney.js';
+import { nestedRouteLengths } from '../services/journeyLength.js';
 import { signOAuthState } from '../lib/oauthState.js';
 import redis from '../db/redis.js';
 import { isValidCountryCode } from '../utils/countries.js';
@@ -1231,6 +1232,10 @@ router.get('/journeys/:id/available-for-nesting', async (req, res) => {
     queryText += ` ORDER BY j.title ASC`;
     
     const journeysResult = await query(queryText, [orgId, currentJourneyId]);
+
+    // Route length per journey, as the player's step counter counts it, so the
+    // builder preview counts a just-added Sub-Journey step at its full length
+    const routeLengths = await nestedRouteLengths(journeysResult.rows.map(j => j.id));
     
     // Filter out journeys that would create circular references
     const availableJourneys = [];
@@ -1244,6 +1249,7 @@ router.get('/journeys/:id/available-for-nesting', async (req, res) => {
           description: journey.description,
           cover_image_url: journey.cover_image_url,
           step_count: parseInt(journey.step_count) || 0,
+          route_length: routeLengths.get(String(journey.id)) || 0,
           is_public: journey.is_public,
           // Set only for a journey in another language than the organization's
           language_code: journey.language_code || null
@@ -1423,6 +1429,35 @@ router.get('/translations/:language', async (req, res) => {
     
   } catch (err) {
     console.error('API translations error:', err);
+    res.status(500).json({ success: false, error: 'Failed to get translations' });
+  }
+});
+
+/**
+ * GET /api/preview-translations/:language - Texts of the builder preview in a
+ * journey language (any of the 14 player languages). The builder loads them
+ * after the journey language changes, so the preview follows without a reload.
+ */
+router.get('/preview-translations/:language', (req, res) => {
+  try {
+    const language = SUPPORTED_PLAYER_LANGUAGES.includes(req.params.language) ? req.params.language : 'en';
+    const journeyT = i18next.getFixedT(language);
+    res.json({
+      success: true,
+      language,
+      previewTranslations: {
+        builder: journeyT('builder', { returnObjects: true }),
+        common: journeyT('common', { returnObjects: true }),
+        journeys: journeyT('journeys', { returnObjects: true }),
+        invitations: journeyT('invitations', { returnObjects: true }),
+        guides: journeyT('guides', { returnObjects: true }),
+        imagePicker: journeyT('imagePicker', { returnObjects: true }),
+        expedition: journeyT('expedition', { returnObjects: true })
+      },
+      playerTranslations: getPlayerLocale(language)
+    });
+  } catch (err) {
+    console.error('[API] Preview translations error:', err);
     res.status(500).json({ success: false, error: 'Failed to get translations' });
   }
 });

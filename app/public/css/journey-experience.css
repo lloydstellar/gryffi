@@ -2288,6 +2288,30 @@ body.theme-dark-card #previewContent .journey-poll-option:hover:not(.selected):n
   margin: 0 0 14px;
 }
 
+/* Tailwind's reset removes list markers; content steps need them back */
+#previewContent .prose ul,
+#previewContent .prose ol {
+  margin: 0 0 14px;
+  padding-left: 1.5em;
+}
+
+#previewContent .prose ul {
+  list-style: disc;
+}
+
+#previewContent .prose ol {
+  list-style: decimal;
+}
+
+#previewContent .prose li {
+  margin: 0 0 6px;
+  padding-left: 0.2em;
+}
+
+#previewContent .prose li > p {
+  margin: 0;
+}
+
 #previewContent .prose > :last-child {
   margin-bottom: 0;
 }

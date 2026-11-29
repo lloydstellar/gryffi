@@ -775,6 +775,17 @@ function isReservedTestAddress(to) {
   });
 }
 
+/**
+ * Whether mail to reserved test domains goes out: only with
+ * EMAIL_SEND_RESERVED_DOMAINS=true and SMTP as the provider (a local mail catcher).
+ * @returns {Promise<boolean>}
+ */
+async function sendsReservedDomains() {
+  if (process.env.EMAIL_SEND_RESERVED_DOMAINS !== 'true') return false;
+  const s = await getSettings(['email.provider']);
+  return s['email.provider'] === 'smtp';
+}
+
 export async function sendEmail({
   to,
   subject,
@@ -812,7 +823,9 @@ export async function sendEmail({
 
   // Reserved test domains (RFC 2606) can never receive mail: log instead of
   // sending, so test accounts do not cause bounces on our sending domain.
-  if (isReservedTestAddress(to)) {
+  // EMAIL_SEND_RESERVED_DOMAINS=true sends them anyway, but only over SMTP: for
+  // a local mail catcher such as Mailpit in a test environment.
+  if (isReservedTestAddress(to) && !(await sendsReservedDomains())) {
     console.log(`[Email] Not sent, reserved test address: ${to} (${processedSubject})`);
     return { success: true, emailId: null, to, subject: processedSubject, skipped: 'reserved_test_domain' };
   }

@@ -61,7 +61,7 @@ Participants of a public journey are anonymous. Gryffi only asks who they are wh
 
 | Step | What participants do |
 |------|---------------------|
-| Poll | Fill in first name, last name and email address. Each email address can vote once. |
+| Poll | Fill in first name, last name and email address, then enter the verification code Gryffi sends by email. Each email address can vote once. |
 | Form | Fill in first name, last name and email address. These details are sent with the form. |
 | Reward | Fill in first name, last name and email address, then enter the verification code Gryffi sends by email. The reward code is sent to that email address. |
 

@@ -2741,15 +2741,6 @@
       "resendTooSoon": "Cette invitation a été envoyée il y a moins de 10 minutes. Réessayez plus tard.",
       "resendFailed": "L'invitation n'a pas pu être renvoyée."
     },
-    "email": {
-      "subject": "Vous êtes invité(e) à {{journeyTitle}}",
-      "greeting": "Bonjour {{firstName}},",
-      "intro": "Vous avez été invité(e) à participer à \"{{journeyTitle}}\" chez {{companyName}}.",
-      "instructions": "Cliquez sur le bouton ci-dessous pour commencer votre parcours. Ce lien est personnel et valide {{validity}}.",
-      "button": "Commencer le parcours",
-      "footer": "Si vous n'attendiez pas cette invitation, vous pouvez ignorer cet e-mail.",
-      "validUntil": "Ce lien est valide jusqu'au {{date}}"
-    },
     "magicLink": {
       "expired": {
         "title": "Lien expiré",

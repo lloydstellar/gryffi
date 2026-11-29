@@ -39,6 +39,7 @@ Quiz and poll steps have no pacing option. A quiz has to be finished first, and 
 - With a time option, the place of the button says "You can continue in a moment." There is no countdown: seconds ticking down feel like time pressure. For a wait of a minute or more it says how many minutes to take. For a video the step first says "Click Play video to start watching". The wait starts when the video starts playing, and the step then says "Keep watching the video. The button appears in a moment."
 - With a message option on a guide step, the step shows how many messages are still needed: "Chat with the guide (1/4 messages)".
 - When the wait is over, the step says "You can now continue" and the Continue buttons appear. Screen readers announce this too.
+- Pacing only works on a step with a next step. On the last step of a journey there is no Continue button to wait for, so participants see no wait and no message count.
 
 ## Tips
 
