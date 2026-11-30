@@ -3716,6 +3716,14 @@
     },
     "tip": {
       "more": "En savoir plus"
+    },
+    "video": {
+      "watch": "Regarder la vidéo ({{minutes}} min)",
+      "subtitles": "En anglais, avec sous-titres en français.",
+      "subtitlesEnglish": "En anglais, avec sous-titres en anglais.",
+      "notice": "La vidéo est lue depuis YouTube. Quand vous la lancez, Google reçoit votre adresse IP et peut enregistrer des données sur votre appareil.",
+      "frameTitle": "Vidéo explicative",
+      "emptyLink": "Voir comment ça marche ({{minutes}} min)"
     }
   },
   "onboarding": {

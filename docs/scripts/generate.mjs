@@ -9,6 +9,7 @@
  *   guide/images/              the English screenshots of the user guide
  *                              (the positions of their numbered markers go
  *                              into the page, see withScreenshots)
+ *   guide/images/videos/       the preview images of the instruction videos
  *   .vitepress/guide.json      the sidebar of the user guide
  *
  * Run from docs/: node scripts/generate.mjs
@@ -157,6 +158,37 @@ function withScreenshots(body) {
   };
 }
 
+// Instruction videos on YouTube (help-base/videos.json, written by the video
+// generator of Gryffi Cloud). Videos about the cloud only are left out.
+const videosFile = join(helpDir, 'videos.json');
+const videos = existsSync(videosFile)
+  ? JSON.parse(readFileSync(videosFile, 'utf8')).videos.filter((video) => !video.cloudOnly && /^[\w-]{11}$/.test(video.youtubeId))
+  : [];
+const usedVideos = new Set();
+
+/** The video made for a page, otherwise the most specific video that explains it. */
+function videoFor(id) {
+  return videos.find((video) => video.name === id)
+    || videos.filter((video) => video.helpPages.includes(id)).sort((a, b) => a.helpPages.length - b.helpPages.length)[0];
+}
+
+/**
+ * The video above a page: a preview image from this site and a play button.
+ * YouTube loads only after a click (.vitepress/theme/videos.js).
+ */
+function videoBlock(video) {
+  usedVideos.add(video.name);
+  const minutes = Math.max(1, Math.round(video.seconds / 60));
+  const label = `Play video: ${video.title} (${minutes} min)`;
+  return `<div class="guide-video" data-youtube="${escapeHtml(video.youtubeId)}" data-title="${escapeHtml(video.title)}">` +
+    `<button type="button" class="guide-video-poster" aria-label="${escapeHtml(label)}">` +
+    `<img src="./images/videos/${video.name}.webp" alt="" width="640" height="360" loading="lazy">` +
+    '<span class="guide-video-play" aria-hidden="true"></span></button>' +
+    `<p class="guide-video-caption"><strong>Video: ${escapeHtml(video.title)}</strong> (${minutes} min). ` +
+    'Recorded in Gryffi Cloud, so screens about plans and AI credits look different in the Community Edition. ' +
+    '<span class="guide-video-notice">The video plays from YouTube: when you start it, Google receives your IP address and may store data on your device.</span></p></div>';
+}
+
 function toGuidePage(markdown, id) {
   let body = markdown.replace(/^---\n[\s\S]*?\n---\n/, '');
   // Screenshot markers are not used outside the app
@@ -172,6 +204,9 @@ function toGuidePage(markdown, id) {
     .map((item) => (ids.has(item) ? `[${item.replace(/-/g, ' ')}](./${item})` : item))
     .join(', '));
   body = body.replace(/\n{3,}/g, '\n\n').trim();
+  // The video goes right under the title
+  const video = videoFor(id);
+  if (video) body = body.replace(/^(# .+)$/m, `$1\n\n${videoBlock(video)}`);
   const page = withScreenshots(body);
   // A page with screenshots uses the full width; its outline gives way
   const layout = page.wide ? 'aside: false\npageClass: guide-shots\n' : '';
@@ -216,9 +251,18 @@ if (rest.length) {
   sidebar.push({ text: 'More', collapsed: true, items: rest.map((id) => ({ text: titles[id], link: `/guide/${id}` })) });
 }
 
-writeFileSync(join(guideDir, 'index.md'), `---\ntitle: User guide\n---\n\n# User guide\n\nHow to build journeys, invite participants and read the results. Choose a topic in the menu.\n\n${
+// The tour of Gryffi above the list of topics
+const tour = videos.find((video) => video.name === 'gryffi-overview');
+const tourBlock = tour ? `::: v-pre\n${videoBlock(tour)}\n:::\n\n` : '';
+writeFileSync(join(guideDir, 'index.md'), `---\ntitle: User guide\n---\n\n# User guide\n\nHow to build journeys, invite participants and read the results. Choose a topic in the menu.\n\n${tourBlock}${
   sidebar.map((section) => `## ${section.text}\n\n${section.items.map((item) => `- [${item.text}](${item.link})`).join('\n')}`).join('\n\n')
 }\n`);
 writeFileSync(join(docs, '.vitepress/guide.json'), `${JSON.stringify(sidebar, null, 2)}\n`);
 
-console.log(`Generated troubleshooting (${placed.size} codes) and the user guide (${pages.length} pages, ${images} screenshots)`);
+// Preview images of the videos the pages show
+if (usedVideos.size) mkdirSync(join(guideDir, 'images', 'videos'), { recursive: true });
+for (const name of usedVideos) {
+  cpSync(join(helpDir, 'images', 'videos', `${name}.webp`), join(guideDir, 'images', 'videos', `${name}.webp`));
+}
+
+console.log(`Generated troubleshooting (${placed.size} codes) and the user guide (${pages.length} pages, ${images} screenshots, ${usedVideos.size} videos)`);

@@ -3,6 +3,22 @@
 All notable changes to Gryffi Community Edition. Versions follow
 [semantic versioning](https://semver.org).
 
+## [0.14.0] - 2026-11-30
+
+Instruction videos in the help. This release does not change the
+database. You do not need to do anything.
+
+- The help in the app shows a short instruction video above an article
+  that has one, and the help assistant offers the video under an answer.
+  The empty lists of journeys, guides, participants and groups link to a
+  video too. The videos are in English, with captions in the language of
+  your interface where available. Nothing loads from YouTube until you
+  click play (youtube-nocookie.com).
+- The user guide on docs.gryffi.com shows the same videos.
+- The cards on the Journeys and AI guides pages keep a readable width
+  when the help panel is open. Before, the status badge could cover the
+  title of a journey.
+
 ## [0.13.2] - 2026-11-29
 
 Fixes in the builder, the player and the API. This release does not

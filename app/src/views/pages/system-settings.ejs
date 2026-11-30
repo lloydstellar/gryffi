@@ -4635,6 +4635,9 @@
       totalUsers_other: <%-safeJson(t("systemSettings.endUsers.totalUsers_other"))%>,
       noUsers: <%-safeJson(t("systemSettings.endUsers.noUsers"))%>,
       noUsersDescription: <%-safeJson(t("systemSettings.endUsers.noUsersDescription"))%>,
+      // Instruction videos for the empty lists (null when there is none)
+      videoUsers: <%-safeJson(locals.helpVideo ? helpVideo('end-user-management') : null)%>,
+      videoGroups: <%-safeJson(locals.helpVideo ? helpVideo('end-user-groups') : null)%>,
       noSearchResults: <%-safeJson(t("systemSettings.endUsers.noSearchResults"))%>,
       pageOf: <%-safeJson(t("systemSettings.endUsers.pageOf"))%>,
       sources: {
@@ -4828,6 +4831,7 @@
             </svg>
             <h3>${searchQuery ? T.noSearchResults : T.noUsers}</h3>
             <p>${searchQuery ? '' : T.noUsersDescription}</p>
+            ${!searchQuery && window.helpVideoLinkHtml ? window.helpVideoLinkHtml(T.videoUsers) : ''}
           </div>
         `;
         return;
@@ -6971,6 +6975,7 @@
             </svg>
             <h3>${T.groups.noGroups}</h3>
             <p>${T.groups.noGroupsDescription}</p>
+            ${window.helpVideoLinkHtml ? window.helpVideoLinkHtml(T.videoGroups) : ''}
           </div>
         `;
         return;

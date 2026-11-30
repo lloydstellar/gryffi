@@ -3716,6 +3716,14 @@
     },
     "tip": {
       "more": "Read more"
+    },
+    "video": {
+      "watch": "Watch the video ({{minutes}} min)",
+      "subtitles": "Spoken in English, with subtitles.",
+      "subtitlesEnglish": "Spoken in English, with English subtitles.",
+      "notice": "The video plays from YouTube. When you start it, Google receives your IP address and may store data on your device.",
+      "frameTitle": "Instruction video",
+      "emptyLink": "Watch how it works ({{minutes}} min)"
     }
   },
   "onboarding": {

@@ -1,0 +1,534 @@
+{
+  "spokenLanguage": "en",
+  "videos": [
+    {
+      "name": "gryffi-overview",
+      "number": 1,
+      "youtubeId": "NFXEK2Qcsh8",
+      "title": "What is Gryffi? Onboarding and training for every brain",
+      "seconds": 161,
+      "playlist": "Getting started",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "dashboard",
+        "end-user-experience"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "account-and-login",
+      "number": 2,
+      "youtubeId": "LchKUuQTMyE",
+      "title": "Create your Gryffi account and log in",
+      "seconds": 166,
+      "playlist": "Getting started",
+      "captions": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "nl"
+      ],
+      "helpPages": [
+        "organization-registration",
+        "login",
+        "authentication",
+        "password-management",
+        "two-factor-authentication"
+      ],
+      "cloudOnly": true
+    },
+    {
+      "name": "dashboard",
+      "number": 3,
+      "youtubeId": "SUz5c7CNNfc",
+      "title": "The Gryffi dashboard: what you see and where to click",
+      "seconds": 112,
+      "playlist": "Getting started",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "dashboard"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "journey-builder",
+      "number": 4,
+      "youtubeId": "0qoaJ1pgd-4",
+      "title": "Build your first journey in Gryffi, step by step",
+      "seconds": 198,
+      "playlist": "Building journeys",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "journey-builder",
+        "journey-settings"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "journey-wizard",
+      "number": 5,
+      "youtubeId": "Y4mf7AUaals",
+      "title": "Let AI build a journey for you with the Journey Wizard",
+      "seconds": 170,
+      "playlist": "Building journeys",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "journey-wizard",
+        "step-assistant"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "preview-and-settings",
+      "number": 6,
+      "youtubeId": "kPldVrrvxss",
+      "title": "Preview a journey and change its settings",
+      "seconds": 117,
+      "playlist": "Building journeys",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "journey-preview",
+        "journey-settings",
+        "step-pacing"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "copy-translate",
+      "number": 7,
+      "youtubeId": "xUKLUNVNPBE",
+      "title": "Translate a journey with Copy & Translate",
+      "seconds": 115,
+      "playlist": "Building journeys",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "copy-translate",
+        "language-settings"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "custom-themes",
+      "number": 8,
+      "youtubeId": "VgXU0iFN_Zg",
+      "title": "Give your journeys your own colors and logo",
+      "seconds": 96,
+      "playlist": "Building journeys",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "custom-themes"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "content-step",
+      "number": 9,
+      "youtubeId": "SpCEbSQL_ck",
+      "title": "How to add text, an image or a video to a journey",
+      "seconds": 125,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "content-step",
+        "step-pacing"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "space-step",
+      "number": 10,
+      "youtubeId": "R0qbK3dNu2U",
+      "title": "Show a location with a photo, a 360° photo and a floor plan",
+      "seconds": 98,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "space-step",
+        "floor-plans"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "challenge-step",
+      "number": 11,
+      "youtubeId": "6C3LmhrcOmE",
+      "title": "How to add a quiz to a journey",
+      "seconds": 117,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "challenge-step",
+        "quiz-settings"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "form-step",
+      "number": 12,
+      "youtubeId": "muIi2_G3w8Q",
+      "title": "How to add a form to a journey",
+      "seconds": 129,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "form-step",
+        "form-submissions",
+        "form-file-uploads"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "poll-step",
+      "number": 13,
+      "youtubeId": "_amPdhYE7FA",
+      "title": "How to add a poll to a journey",
+      "seconds": 100,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "poll-step",
+        "poll-results"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "reward-step",
+      "number": 14,
+      "youtubeId": "OL1ZnVNJFnc",
+      "title": "How to give a reward or code at the end of a journey",
+      "seconds": 103,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "reward-step",
+        "reward-tracking"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "subjourney-step",
+      "number": 15,
+      "youtubeId": "3G1ZGJkOQLE",
+      "title": "Reuse a journey inside another journey (Sub-Journey)",
+      "seconds": 76,
+      "playlist": "Journey steps",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "subjourney-step"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "ai-guides-overview",
+      "number": 16,
+      "youtubeId": "w7UyUJGRg7g",
+      "title": "Make an AI guide that answers your colleagues' questions",
+      "seconds": 127,
+      "playlist": "AI Guides",
+      "captions": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "nl"
+      ],
+      "helpPages": [
+        "ai-guides-overview"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "guide-knowledge-base",
+      "number": 17,
+      "youtubeId": "sPIcNYxF3A8",
+      "title": "Teach an AI guide with your own documents",
+      "seconds": 110,
+      "playlist": "AI Guides",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "guide-knowledge-base",
+        "ai-guides-overview"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "guide-step",
+      "number": 18,
+      "youtubeId": "v_1Q3y2GD04",
+      "title": "Add an AI guide to a journey",
+      "seconds": 80,
+      "playlist": "AI Guides",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "guide-step",
+        "step-pacing"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "end-user-management",
+      "number": 19,
+      "youtubeId": "88DkAsi83tI",
+      "title": "Add participants by hand or with a spreadsheet",
+      "seconds": 98,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "end-user-management",
+        "manual-user-entry",
+        "csv-import"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "end-user-groups",
+      "number": 20,
+      "youtubeId": "fH0HwUIVVS0",
+      "title": "Put participants in groups and invite a whole group",
+      "seconds": 91,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "end-user-groups",
+        "invitations-overview"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "microsoft-365-sync",
+      "number": 21,
+      "youtubeId": "-pWWI3AZd-0",
+      "title": "Sync participants and groups from Microsoft 365",
+      "seconds": 95,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "microsoft-365-sync",
+        "end-user-groups"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "google-workspace-sync",
+      "number": 22,
+      "youtubeId": "g41XuC3hq9U",
+      "title": "Sync participants and groups from Google Workspace",
+      "seconds": 84,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "google-workspace-sync",
+        "end-user-groups"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "invitations-overview",
+      "number": 23,
+      "youtubeId": "DtSddxCAOHc",
+      "title": "Invite participants to a journey with a personal link",
+      "seconds": 101,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "invitations-overview",
+        "invitation-options",
+        "magic-links"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "public-journeys",
+      "number": 24,
+      "youtubeId": "eeBOivHScVs",
+      "title": "Make a journey public and share one link",
+      "seconds": 97,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "public-journeys"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "end-user-experience",
+      "number": 25,
+      "youtubeId": "S9a_x8MGY7Q",
+      "title": "What participants see when they follow a journey",
+      "seconds": 96,
+      "playlist": "Participants",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "end-user-experience",
+        "magic-links"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "makers-management",
+      "number": 26,
+      "youtubeId": "9-G2ZihmxhY",
+      "title": "Invite makers and choose their role",
+      "seconds": 95,
+      "playlist": "Team and results",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "makers-management",
+        "maker-roles",
+        "maker-invitations"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "analytics-overview",
+      "number": 27,
+      "youtubeId": "OzsmJgZtsjU",
+      "title": "Analytics: who finished, where people stop and what they answered",
+      "seconds": 105,
+      "playlist": "Team and results",
+      "captions": [
+        "de",
+        "en",
+        "es",
+        "fr"
+      ],
+      "helpPages": [
+        "analytics-overview",
+        "poll-results",
+        "form-submissions",
+        "reward-tracking"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "reports",
+      "number": 28,
+      "youtubeId": "IIN832-2QeE",
+      "title": "Make a PDF report of your training results",
+      "seconds": 111,
+      "playlist": "Team and results",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "reports",
+        "analytics-overview"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "user-settings",
+      "number": 29,
+      "youtubeId": "_UKo49SBZyI",
+      "title": "Settings: your account, your organization and the trash",
+      "seconds": 90,
+      "playlist": "Settings and plans",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "user-settings",
+        "organization-settings",
+        "trash"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "api-access",
+      "number": 30,
+      "youtubeId": "MRIdmnCmvOU",
+      "title": "Connect your HR system to Gryffi with an API key",
+      "seconds": 79,
+      "playlist": "Settings and plans",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "api-access",
+        "api-keys"
+      ],
+      "cloudOnly": false
+    },
+    {
+      "name": "subscription-overview",
+      "number": 31,
+      "youtubeId": "5ft9u45vmvI",
+      "title": "Gryffi plans, limits and AI credits explained",
+      "seconds": 92,
+      "playlist": "Settings and plans",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "subscription-overview",
+        "usage-limits",
+        "ai-credits"
+      ],
+      "cloudOnly": true
+    },
+    {
+      "name": "partner-program",
+      "number": 32,
+      "youtubeId": "r567-4OHjzo",
+      "title": "The Gryffi partner program for coaches and trainers",
+      "seconds": 79,
+      "playlist": "Partners",
+      "captions": [
+        "en"
+      ],
+      "helpPages": [
+        "partner-program"
+      ],
+      "cloudOnly": true
+    }
+  ]
+}

@@ -97,6 +97,10 @@
               <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
               <span id="helpSourceTitle"></span>
             </button>
+            <button type="button" id="helpSourceVideoBtn" class="help-source-btn" style="display: none;">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"></path></svg>
+              <span id="helpSourceVideoText"></span>
+            </button>
           </div>
 
           <!-- Go to Page Button -->
@@ -501,6 +505,105 @@
 
   .help-article-figure {
     margin: 16px 0 20px;
+  }
+
+  /* Link from an empty screen to an instruction video */
+  .help-video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 6px 12px;
+    border: 1px solid #d4e6d0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    color: #0b4b34;
+    cursor: pointer;
+  }
+
+  .help-video-link:hover {
+    border-color: #0b4b34;
+    background: #ecf2eb;
+  }
+
+  .help-video-link:focus-visible {
+    outline: 3px solid #c73d1a;
+    outline-offset: 2px;
+  }
+
+  /* Instruction video above an article */
+  .help-video {
+    margin: 4px 0 20px;
+  }
+
+  .help-video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b4b34;
+  }
+
+  .help-video-frame iframe,
+  .help-video-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .help-video-poster {
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .help-video-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .help-video-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    display: grid;
+    place-items: center;
+    padding-left: 4px;
+    border-radius: 50%;
+    background: #c73d1a;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .help-video-poster:hover .help-video-play {
+    background: #a8320f;
+  }
+
+  .help-video-poster:focus-visible {
+    outline: 3px solid #c73d1a;
+    outline-offset: -3px;
+  }
+
+  .help-video-caption {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #374151;
+  }
+
+  .help-video-notice {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #5b6b80;
   }
 
   .help-legend {
@@ -1510,6 +1613,12 @@ window.closeHelpModal = closeHelpModal;
     readArticle: t('help.readArticle'),
     backToAnswer: t('help.backToAnswer'),
     backToArticles: t('help.backToArticles'),
+    watchVideo: t('help.video.watch'),
+    videoSubtitles: t('help.video.subtitles'),
+    videoSubtitlesEnglish: t('help.video.subtitlesEnglish'),
+    videoNotice: t('help.video.notice'),
+    videoFrameTitle: t('help.video.frameTitle'),
+    videoEmptyLink: t('help.video.emptyLink'),
     categories: {
       gettingStarted: t('help.categories.gettingStarted'),
       journeys: t('help.categories.journeys'),
@@ -1594,6 +1703,12 @@ window.closeHelpModal = closeHelpModal;
       if (sourceBtn) {
         sourceBtn.addEventListener('click', function() {
           if (sourceBtn._articleId) _openHelpArticle(sourceBtn._articleId, { from: 'answer' });
+        });
+      }
+      var sourceVideoBtn = document.getElementById('helpSourceVideoBtn');
+      if (sourceVideoBtn) {
+        sourceVideoBtn.addEventListener('click', function() {
+          if (sourceBtn && sourceBtn._articleId) _openHelpArticle(sourceBtn._articleId, { from: 'answer', playVideo: true });
         });
       }
 
@@ -1859,9 +1974,10 @@ window.closeHelpModal = closeHelpModal;
   };
 
   // Open the help panel on one article (the "Read more" of a "What is this?")
-  window.openHelpArticle = function(id) {
+  // options.playVideo: start the video above the article (a link to a video)
+  window.openHelpArticle = function(id, options) {
     openHelpModal();
-    _openHelpArticle(id, { from: 'home' });
+    _openHelpArticle(id, { from: 'home', playVideo: !!(options && options.playVideo) });
   };
 
   // Show one state of the help window
@@ -2441,10 +2557,75 @@ window.closeHelpModal = closeHelpModal;
     return _esc(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   }
 
+  // The instruction video above an article. YouTube loads only after a
+  // click (youtube-nocookie), with captions on in the maker's language when
+  // the video has them.
+  function _helpVideoLabel(video) {
+    return helpTranslations.watchVideo.replace('{{minutes}}', String(video.minutes));
+  }
+
+  function _playHelpVideo(box, video) {
+    if (box.querySelector('iframe')) return;
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(video.youtubeId) +
+      '?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&cc_load_policy=1' +
+      // The maker's language, also when videos.json does not list those captions yet: YouTube falls back to English
+      '&cc_lang_pref=' + encodeURIComponent(_helpCurrentLanguage) + '&hl=' + encodeURIComponent(_helpCurrentLanguage);
+    iframe.title = helpTranslations.videoFrameTitle;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    var frame = box.querySelector('.help-video-frame');
+    frame.innerHTML = '';
+    frame.appendChild(iframe);
+    iframe.focus();
+  }
+
+  function _helpVideoCard(video) {
+    var box = document.createElement('div');
+    box.className = 'help-video';
+    var frame = document.createElement('div');
+    frame.className = 'help-video-frame';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'help-video-poster';
+    btn.setAttribute('aria-label', _helpVideoLabel(video));
+    btn.innerHTML = '<img src="' + _esc(video.thumbnail) + '" alt="" width="640" height="360" loading="lazy">' +
+      '<span class="help-video-play" aria-hidden="true"><svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24">' +
+      '<path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"></path></svg></span>';
+    btn.addEventListener('click', function() { _playHelpVideo(box, video); });
+    frame.appendChild(btn);
+    box.appendChild(frame);
+    var subtitles = video.captionLanguage === 'en' && _helpCurrentLanguage !== 'en'
+      ? helpTranslations.videoSubtitlesEnglish
+      : helpTranslations.videoSubtitles;
+    var caption = document.createElement('p');
+    caption.className = 'help-video-caption';
+    caption.innerHTML = '<strong>' + _esc(_helpVideoLabel(video)) + '</strong> ' + _esc(subtitles) +
+      '<span class="help-video-notice">' + _esc(helpTranslations.videoNotice) + '</span>';
+    box.appendChild(caption);
+    return box;
+  }
+
+  // A link from an empty screen to a video: a button with data-help-video-page.
+  // partials/help-video-link.ejs renders it on the server; lists built in the
+  // browser use window.helpVideoLinkHtml(video) with a video from helpVideo().
+  window.helpVideoLinkHtml = function(video) {
+    if (!video || !video.page) return '';
+    return '<button type="button" class="help-video-link" data-help-video-page="' + _esc(video.page) + '">' +
+      '<svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"></path></svg>' +
+      '<span>' + _esc(helpTranslations.videoEmptyLink.replace('{{minutes}}', String(video.minutes))) + '</span></button>';
+  };
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest && e.target.closest('[data-help-video-page]');
+    if (link) window.openHelpArticle(link.getAttribute('data-help-video-page'), { playVideo: true });
+  });
+
   function _renderHelpArticle(article) {
     document.getElementById('helpArticleTitle').textContent = article.title;
     var body = document.getElementById('helpArticleBody');
     body.innerHTML = '';
+    if (article.video) body.appendChild(_helpVideoCard(article.video));
     article.blocks.forEach(function(block) {
       if (block.type === 'text') {
         var text = document.createElement('div');
@@ -2512,6 +2693,10 @@ window.closeHelpModal = closeHelpModal;
       var data = await response.json();
       if (!data.success) throw new Error(data.error || 'Article failed');
       _renderHelpArticle(data.article);
+      if (options.playVideo && data.article.video) {
+        var videoBox = document.querySelector('#helpArticleBody .help-video');
+        if (videoBox) _playHelpVideo(videoBox, data.article.video);
+      }
       document.getElementById('helpArticleNotice').style.display = options.notice ? 'block' : 'none';
       document.getElementById('helpArticleLanguage').style.display = data.article.translated ? 'none' : 'block';
       document.getElementById('helpArticleBackText').textContent =
@@ -2609,6 +2794,15 @@ window.closeHelpModal = closeHelpModal;
       document.getElementById('helpSourceTitle').textContent = data.source.title;
       sourceBtn.setAttribute('aria-label', helpTranslations.readArticle.replace('{{title}}', data.source.title));
       sourceBtn._articleId = data.source.id;
+      var sourceVideoBtn = document.getElementById('helpSourceVideoBtn');
+      if (sourceVideoBtn) {
+        if (data.source.video) {
+          document.getElementById('helpSourceVideoText').textContent = _helpVideoLabel(data.source.video);
+          sourceVideoBtn.style.display = 'inline-flex';
+        } else {
+          sourceVideoBtn.style.display = 'none';
+        }
+      }
       source.style.display = 'flex';
     } else if (source) {
       source.style.display = 'none';

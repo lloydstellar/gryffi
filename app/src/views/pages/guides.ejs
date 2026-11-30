@@ -414,7 +414,7 @@
           <span><%= t('guides.notUsedHint') %></span>
         </p>
       <% } %>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid card-grid gap-6">
         <% guides.forEach(guide => { %>
           <div class="guide-card group relative" style="<%= (typeof isTrash !== 'undefined' && isTrash) ? 'cursor: default;' : '' %>">
             <% if (typeof isTrash !== 'undefined' && isTrash) { %>
@@ -631,6 +631,9 @@
             </svg>
             <%= t('guides.createGuide') %>
           </button>
+        <% } %>
+        <% if (!(typeof isTrash !== 'undefined' && isTrash)) { %>
+          <%- include('../partials/help-video-link', { videoName: 'ai-guides-overview' }) %>
         <% } %>
       </div>
     <% } %>

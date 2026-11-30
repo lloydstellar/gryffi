@@ -3716,6 +3716,14 @@
     },
     "tip": {
       "more": "Meer lezen"
+    },
+    "video": {
+      "watch": "Bekijk de video ({{minutes}} min)",
+      "subtitles": "Gesproken in het Engels, met Nederlandse ondertitels.",
+      "subtitlesEnglish": "Gesproken in het Engels, met Engelse ondertitels.",
+      "notice": "De video komt van YouTube. Als je hem start, krijgt Google je IP-adres en kan het gegevens op je apparaat opslaan.",
+      "frameTitle": "Instructievideo",
+      "emptyLink": "Bekijk hoe het werkt ({{minutes}} min)"
     }
   },
   "onboarding": {

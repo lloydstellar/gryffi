@@ -33,6 +33,7 @@ import {
   authenticatedApiLimiter
 } from './middleware/rateLimit.js';
 import { initHelpCache } from './services/help.js';
+import { helpVideo } from './services/helpVideos.js';
 import { preloadPlayerLocales } from './services/playerLocales.js';
 import { initializeDefaultDemoJourneys } from './services/demoJourney.js';
 import { ensureCommunityTier } from './services/subscription.js';
@@ -275,6 +276,8 @@ app.use((req, res, next) => {
   res.locals.edition = getEdition();
   res.locals.isCommunity = isCommunity();
   res.locals.communitySupportUrl = COMMUNITY_SUPPORT_URL;
+  // An instruction video for an empty screen (partials/help-video-link.ejs)
+  res.locals.helpVideo = (name) => helpVideo(name, res.locals.interfaceLanguage);
   res.locals.languages = ['en', 'nl', 'de', 'fr', 'es'];
   res.locals.languageNames = {
     en: 'English',

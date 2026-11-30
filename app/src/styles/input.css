@@ -147,6 +147,14 @@
     @apply hover:-translate-y-1 cursor-pointer;
   }
   
+  /* Cards of journeys and guides: as many columns as fit, each at least
+     18rem wide, also when the help panel takes part of the screen (a column
+     count per screen width made the cards so narrow that the status badges
+     covered the titles) */
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+
   .journey-card-title {
     @apply font-semibold text-zen-900 text-lg;
   }

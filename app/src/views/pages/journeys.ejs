@@ -380,7 +380,7 @@
     </div>
 
     <% if (journeys && journeys.length > 0) { %>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <div class="grid card-grid gap-6 mb-8">
         <% journeys.forEach(journey => { %>
           <div class="journey-card group relative">
             <% if (typeof isTrash !== 'undefined' && isTrash) { %>
@@ -663,6 +663,7 @@
               <%= t('journeys.createJourney') %>
             </button>
           <% } %>
+          <%- include('../partials/help-video-link', { videoName: 'journey-builder' }) %>
         <% } %>
       </div>
     <% } %>

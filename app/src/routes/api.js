@@ -57,6 +57,7 @@ import {
 import { queueAnalysis, detectMediaType, getAnalysisDescription } from '../services/imageAnalysis.js';
 import { isImageAllowed } from '../services/nsfwDetection.js';
 import { searchHelp, generateHelpResponse, getHelpTopics, getHelpArticle, helpTitleLookup, STEP_TYPE_ARTICLES } from '../services/help.js';
+import { helpVideoForPage } from '../services/helpVideos.js';
 import { recordHelpEvent, recordUnanswered, helpName } from '../services/helpEvents.js';
 import { translateJourneyContent, getSupportedLanguages, translateText } from '../services/translation.js';
 import { handleTtsRequest } from '../services/tts.js';
@@ -10854,7 +10855,9 @@ router.post('/help/search', async (req, res) => {
       answer: response.answer,
       link: response.link,
       // The help page the answer comes from (null when the help pages do not answer it)
-      source: response.source ? { id: response.source.id, title: titleOf(response.source.id) } : null,
+      source: response.source
+        ? { id: response.source.id, title: titleOf(response.source.id), video: helpVideoForPage(response.source.id, language) }
+        : null,
       // Screenshots the answer points at, in the maker's language when available
       images: response.images,
       relatedTopics: relevantDocs.filter(d => d.id !== response.source?.id).slice(0, 3).map(d => ({ id: d.id, title: titleOf(d.id) }))

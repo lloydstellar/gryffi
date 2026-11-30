@@ -1,0 +1,12 @@
+<%# A link from an empty screen to an instruction video (help-base/videos.json).
+    Set videoName before the include; renders nothing when there is no such video.
+    The click handler is in partials/help-modal.ejs, which the page must include. %>
+<% const linkVideo = typeof videoName !== 'undefined' && locals.helpVideo ? helpVideo(videoName) : null; %>
+<% if (linkVideo) { %>
+<div>
+  <button type="button" class="help-video-link" data-help-video-page="<%= linkVideo.page %>">
+    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"></path></svg>
+    <span><%= t('help.video.emptyLink', { minutes: linkVideo.minutes }) %></span>
+  </button>
+</div>
+<% } %>

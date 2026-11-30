@@ -16,6 +16,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { aiFetch, getAiConfig, isAiConfigured, messageText } from './aiProvider.js';
 import redis from '../db/redis.js';
+import { helpVideoForPage } from './helpVideos.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1423,7 +1424,7 @@ export async function helpTitleLookup(language = 'en') {
  * the article is in English (translated: false).
  * @param {string} id - feature_id of the page
  * @param {string} language - Maker interface language
- * @returns {Promise<Object|null>} { id, title, link, blocks, related, translated } or null
+ * @returns {Promise<Object|null>} { id, title, link, video, blocks, related, translated } or null
  */
 export async function getHelpArticle(id, language = 'en') {
   const docs = await getHelpDocs();
@@ -1449,6 +1450,8 @@ export async function getHelpArticle(id, language = 'en') {
     id: doc.id,
     title: titles?.get(doc.id) || title,
     link: doc.links[0] || null,
+    // The instruction video about this page (null when there is none)
+    video: helpVideoForPage(doc.id, language),
     translated: language === 'en' || !!translations,
     blocks: blocks.map(block => (block.type === 'image'
       ? { type: 'image', image: images[block.index], legend: legends[block.index] }

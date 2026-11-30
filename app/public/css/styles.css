@@ -1529,6 +1529,15 @@ body {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
+/* Cards of journeys and guides: as many columns as fit, each at least
+     18rem wide, also when the help panel takes part of the screen (a column
+     count per screen width made the cards so narrow that the status badges
+     covered the titles) */
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
 .journey-card-title {
   font-size: 1.125rem;
   line-height: 1.75rem;
